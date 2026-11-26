@@ -1,0 +1,13 @@
+---
+# NFS server – komu exportuju
+nfs_export_path: /srv/nfs/share
+nfs_export_owner: jan
+nfs_export_group: jan
+nfs_export_clients:
+  - host: "kili.nti.tul.cz"
+    options: "rw,sync,no_subtree_check"
+
+# NFS klient – co si připojuju od kolegy
+nfs_remote_server: "kili.nti.tul.cz"
+nfs_remote_path: /srv/nfs/share
+nfs_mount_point: /mnt/nfs-kolega

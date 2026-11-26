@@ -1,0 +1,4 @@
+# {{ ansible_managed }}
+{% for c in nfs_export_clients %}
+{{ nfs_export_path }} {{ c.host }}({{ c.options }})
+{% endfor %}

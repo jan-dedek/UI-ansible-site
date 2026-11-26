@@ -1,0 +1,29 @@
+---
+- name: Konfigurace NFS klienta (mount serveru kolegy)
+  hosts: all
+  become: true
+
+  vars:
+    nfs_client_packages:
+      - nfs-utils
+    nfs_mount_opts: "rw,soft,timeo=100,_netdev,nofail"
+
+  tasks:
+    - name: Nainstalovat klientské balíčky NFS
+      ansible.builtin.dnf:
+        name: "{{ nfs_client_packages }}"
+        state: present
+
+    - name: Vytvořit lokální přípojný bod
+      ansible.builtin.file:
+        path: "{{ nfs_mount_point }}"
+        state: directory
+        mode: "0755"
+
+    - name: Připojit adresář ze serveru kolegy (a zapsat do /etc/fstab)
+      ansible.posix.mount:
+        src: "{{ nfs_remote_server }}:{{ nfs_remote_path }}"
+        path: "{{ nfs_mount_point }}"
+        fstype: nfs4
+        opts: "{{ nfs_mount_opts }}"
+        state: mounted

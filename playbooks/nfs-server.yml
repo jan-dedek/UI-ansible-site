@@ -1,0 +1,55 @@
+---
+- name: Konfigurace NFS serveru
+  hosts: all
+  become: true
+
+  vars:
+    nfs_server_packages:
+      - nfs-utils
+    nfs_export_mode: "0755"
+    nfs_firewall_services:
+      - nfs
+      - mountd
+      - rpc-bind
+
+  tasks:
+    - name: Nainstalovat balíčky NFS serveru
+      ansible.builtin.dnf:
+        name: "{{ nfs_server_packages }}"
+        state: present
+
+    - name: Vytvořit exportovaný adresář
+      ansible.builtin.file:
+        path: "{{ nfs_export_path }}"
+        state: directory
+        owner: "{{ nfs_export_owner }}"
+        group: "{{ nfs_export_group }}"
+        mode: "{{ nfs_export_mode }}"
+
+    - name: Nakonfigurovat export adresáře
+      ansible.builtin.template:
+        src: exports.j2
+        dest: /etc/exports.d/ansible.exports
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload NFS exports
+
+    - name: Zajistit, že NFS server běží a startuje po bootu
+      ansible.builtin.service:
+        name: nfs-server
+        state: started
+        enabled: true
+
+    - name: Povolit NFS ve firewallu
+      ansible.posix.firewalld:
+        service: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop: "{{ nfs_firewall_services }}"
+
+  handlers:
+    - name: Reload NFS exports
+      ansible.builtin.command: exportfs -ra
+      changed_when: true
