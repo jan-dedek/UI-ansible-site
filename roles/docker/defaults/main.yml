@@ -1,0 +1,27 @@
+---
+# Repozitář
+docker_repo_base_url: https://download.docker.com/linux/rhel
+docker_repo_channel: stable
+
+# Balíčky Docker Engine
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+docker_package_state: present
+
+# Odstranit kolidující balíčky
+docker_remove_conflicting: true
+
+# Služba
+docker_service_state: started
+docker_service_enabled: true
+
+# Uživatelé, kteří smí používat docker bez sudo
+docker_users: []
+
+# Python knihovna, kterou potřebují moduly community.docker na cílovém stroji
+docker_python_packages:
+  - python3-requests

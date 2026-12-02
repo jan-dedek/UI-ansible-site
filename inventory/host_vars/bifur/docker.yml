@@ -1,0 +1,8 @@
+---
+# Role docker
+docker_users:
+  - jan
+
+# Demo kontejner
+hello_port: 8080
+hello_firewall_zone: home

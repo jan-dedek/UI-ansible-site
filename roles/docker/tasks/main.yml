@@ -1,0 +1,45 @@
+---
+- name: Odstranit kolidující balíčky
+  ansible.builtin.dnf:
+    name: "{{ docker_conflicting_packages }}"
+    state: absent
+  when: docker_remove_conflicting | bool
+
+- name: Importovat GPG klíč Docker repozitáře
+  ansible.builtin.rpm_key:
+    key: "{{ docker_gpg_key_url }}"
+    fingerprint: "{{ docker_gpg_fingerprint }}"
+    state: present
+
+- name: Přidat Docker CE repozitář
+  ansible.builtin.yum_repository:
+    name: docker-ce-stable
+    description: Docker CE Stable - $basearch
+    baseurl: "{{ docker_repo_baseurl }}"
+    gpgcheck: true
+    gpgkey: "{{ docker_gpg_key_url }}"
+    enabled: true
+
+- name: Nainstalovat Docker Engine
+  ansible.builtin.dnf:
+    name: "{{ docker_packages }}"
+    state: "{{ docker_package_state }}"
+  notify: Restart docker
+
+- name: Spustit a povolit službu Docker
+  ansible.builtin.service:
+    name: "{{ docker_service_name }}"
+    state: "{{ docker_service_state }}"
+    enabled: "{{ docker_service_enabled }}"
+
+- name: Přidat uživatele do skupiny docker
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: docker
+    append: true
+  loop: "{{ docker_users }}"
+
+- name: Nainstalovat Python knihovny pro moduly community.docker
+  ansible.builtin.dnf:
+    name: "{{ docker_python_packages }}"
+    state: present

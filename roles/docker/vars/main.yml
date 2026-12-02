@@ -1,0 +1,20 @@
+---
+# Odvozené – výraz je pevný, mění se jen vstup
+docker_repo_baseurl: "{{ docker_repo_base_url }}/$releasever/$basearch/{{ docker_repo_channel }}"
+docker_gpg_key_url: "{{ docker_repo_base_url }}/gpg"
+
+# Konstanty
+docker_gpg_fingerprint: "060A61C51B558A7F742B77AAC52FEB6B621E9F35"
+docker_service_name: docker
+
+docker_conflicting_packages:
+  - docker
+  - docker-client
+  - docker-client-latest
+  - docker-common
+  - docker-latest
+  - docker-latest-logrotate
+  - docker-logrotate
+  - docker-engine
+  - podman
+  - runc

@@ -1,0 +1,26 @@
+---
+- name: Instalace Docker Engine a ověřovací kontejner
+  hosts: all
+  become: true
+
+  roles:
+    - docker
+
+  tasks:
+    - name: Spustit kontejner nginxdemos/hello
+      community.docker.docker_container:
+        name: hello
+        image: nginxdemos/hello:latest
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "0.0.0.0:{{ hello_port }}:80"
+          - "[::]:{{ hello_port }}:80"
+
+    - name: Otevřít port ve firewallu
+      ansible.posix.firewalld:
+        zone: "{{ hello_firewall_zone }}"
+        port: "{{ hello_port }}/tcp"
+        permanent: true
+        immediate: true
+        state: enabled
