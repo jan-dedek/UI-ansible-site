@@ -19,6 +19,7 @@
         path: "{{ nfs_mount_point }}"
         state: directory
         mode: "0755"
+      when: nfs_mount_point not in (ansible_facts.mounts | map(attribute='mount'))
 
     - name: Připojit adresář ze serveru kolegy (a zapsat do /etc/fstab)
       ansible.posix.mount:
